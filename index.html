@@ -190,7 +190,7 @@ const btn=(id,cls,icon,text,st)=>'<button id="'+id+'" class="btn '+cls+'"'+(st?'
 $('hd').insertAdjacentHTML('beforeend','<button id="flt" class="hic" aria-label="Filter">'+ic('filter')+'<span id="fltt" class="bdg"></span></button><button id="brv" class="hic" aria-label="Review">'+ic('inbox')+'<span id="rvb" class="bdg"></span></button><button id="rem" class="hic" aria-label="Reminders">'+ic('bell')+'<span id="remt" class="bdg"></span></button>');
 $('addicon').innerHTML=ic('plus');
 $('nav').innerHTML=[['outline','list','Outline'],['map','graph','Map'],['ranking','rank','Ranking'],['calendar','cal','Calendar']].map(([v,i,t])=>'<button data-v="'+v+'"><span class="nic">'+ic(i)+'</span><span class="nlb">'+t+'</span></button>').join('');
-const LV=['#c96442','#5b8c85','#d4a24c','#7a6ea6','#6a8fb5','#8a9a5b'];
+const LV=['#c96442','#5b8c85','#d4a24c','#c96442','#6a8fb5','#8a9a5b'];
 const lvc=d=>d<=0?'#57534e':LV[(d-1)%LV.length];
 const TYPES=[['text','Text'],['long','Long text'],['url','Link'],['number','Number'],['money','Money'],['nrange','Number range'],['mrange','Money range'],['date','Date'],['list','Choose one'],['multi','Choose many'],['tag','Tag'],['items','List of items']];
 const GROUPS=[['text','long','url'],['list','multi','tag'],['number','money'],['nrange','mrange']];
@@ -198,7 +198,7 @@ const PRI={high:['High','#e5484d'],med:['Medium','#f5a524'],low:['Low','#5b8def'
 const isTx=t=>t==='text'||t==='long'||t==='url'||t==='items',isNum=t=>t==='number'||t==='money',isRg=t=>t==='nrange'||t==='mrange',isMoney=t=>t==='money'||t==='mrange';
 const tlabel=t=>(TYPES.find(x=>x[0]===t)||[0,t])[1];
 const isCh=t=>t==='list'||t==='multi'||t==='tag';
-const TAGC=['#e5484d','#f5a524','#22a06b','#5b8def','#8b5cf6','#ec6a9a','#14b8a6','#767b8a'];
+const TAGC=['#e5484d','#f5a524','#22a06b','#5b8def','#c96442','#ec6a9a','#14b8a6','#767b8a'];
 const tagColor=(f,o)=>(f.colors&&f.colors[o])||TAGC[Math.max(0,(f.opts||[]).indexOf(o))%TAGC.length];
 function cleanVal(f,v){if(f.type==='multi')return Array.isArray(v)?v.filter(o=>(f.opts||[]).includes(o)):v;if(f.type==='list'||f.type==='tag')return (f.opts||[]).includes(v)?v:'';return v}
 function dotsOf(n){return PRI[n.pri]?[PRI[n.pri][1]]:[]}
