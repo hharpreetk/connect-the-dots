@@ -16,7 +16,7 @@
 :root[data-theme="dark"]{--bg:#262624;--fg:#faf9f5;--muted:#a8a69c;--panel:#30302e;--line:#42413e;--line2:#4d4c48;--accent:#d97757;--soft:rgba(217,119,87,.17);--dsoft:rgba(240,110,100,.16);--note:#3b3626;--notefg:#ecdca8;--remb:#2c3532;--ok:#7fb08a}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-#app{height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden}
+#app{width:min(100%,768px);height:100%;margin-inline:auto;display:flex;flex-direction:column;position:relative;overflow:hidden;box-shadow:0 0 36px rgba(0,0,0,.1)}
 header{display:flex;align-items:center;gap:2px;padding:10px 12px 6px}
 h1{font-family:var(--serif);font-size:21px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;font-weight:600;letter-spacing:-.01em}
 button{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px;cursor:pointer}
@@ -31,6 +31,7 @@ button{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var
 .btn.sm{padding:7px 11px;font-size:13px}
 .btn.sm svg{width:15px;height:15px}
 canvas{flex:1;width:100%;touch-action:none;display:block;min-height:0}
+canvas,#fab,#lg,#banner,#fbar{display:none!important}
 #fab{position:absolute;right:16px;bottom:84px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:1}
 #fab button{font-size:13px;padding:7px 12px}
 #lg{position:absolute;left:14px;bottom:20px;display:flex;gap:10px;font-size:12px;color:var(--muted);z-index:1;pointer-events:none}
@@ -189,7 +190,7 @@ const GRIP='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r
 const btn=(id,cls,icon,text,st)=>'<button id="'+id+'" class="btn '+cls+'"'+(st?' style="'+st+'"':'')+'>'+(icon?ic(icon):'')+text+'</button>';
 $('hd').insertAdjacentHTML('beforeend','<button id="flt" class="hic" aria-label="Filter">'+ic('filter')+'<span id="fltt" class="bdg"></span></button><button id="brv" class="hic" aria-label="Review">'+ic('inbox')+'<span id="rvb" class="bdg"></span></button><button id="rem" class="hic" aria-label="Reminders">'+ic('bell')+'<span id="remt" class="bdg"></span></button>');
 $('addicon').innerHTML=ic('plus');
-$('nav').innerHTML=[['outline','list','Outline'],['map','graph','Map'],['ranking','rank','Ranking'],['calendar','cal','Calendar']].map(([v,i,t])=>'<button data-v="'+v+'"><span class="nic">'+ic(i)+'</span><span class="nlb">'+t+'</span></button>').join('');
+$('nav').innerHTML=[['outline','list','Outline'],['ranking','rank','Ranking'],['calendar','cal','Calendar']].map(([v,i,t])=>'<button data-v="'+v+'"><span class="nic">'+ic(i)+'</span><span class="nlb">'+t+'</span></button>').join('');
 const LV=['#c96442','#5b8c85','#d4a24c','#c96442','#6a8fb5','#8a9a5b'];
 const lvc=d=>d<=0?'#57534e':LV[(d-1)%LV.length];
 const TYPES=[['text','Text'],['long','Long text'],['url','Link'],['number','Number'],['money','Money'],['nrange','Number range'],['mrange','Money range'],['date','Date'],['list','Choose one'],['multi','Choose many'],['tag','Tag'],['items','List of items']];
@@ -430,7 +431,7 @@ function addNode(pid){if(!pid){const r=roots()[0];pid=r?r.id:null}
 function nodeSheet(){editing?nodeEdit():nodeView()}
 function rerender(){const s=$('sheet').scrollTop;nodeEdit();$('sheet').scrollTop=s}
 function delNode(n,b){if(!b.dataset.arm){b.dataset.arm=1;b.innerHTML=ic('trash')+'Tap again to delete';return}
-  const ids=[n.id,...desc(n.id)];S.nodes=S.nodes.filter(x=>!ids.includes(x.id));if(focus&&ids.includes(focus))setFocus(null);sel=null;save();closeSheet()}
+  const ids=[n.id,...desc(n.id)];S.nodes=S.nodes.filter(x=>!ids.includes(x.id));sel=null;save();closeSheet()}
 const subOpen=new Set();
 function valHTML(f,v){if(empty(v))return'<div class="val mut">—</div>';
   if(f.type==='items')return itemsView(f,v);
@@ -455,9 +456,9 @@ function nodeView(){
   ${n.url?'<div class="k">Link</div><div class="row" style="margin-top:2px"><div class="val" style="flex:1;margin:0">'+esc(n.url)+'</div>'+linkBtns(n.url)+'</div>':''}
   
   ${!rows&&!n.notes&&!bd&&!n.url?'<p class="mut" style="margin-top:16px">Nothing filled in yet. Tap Edit to add details.</p>':''}
-  ${true?`<div class="sec">More</div><div class="row" style="flex-wrap:wrap">${isR?'':btn('rk','t sm','',rp?'In ranking #'+rp.pos+' · remove':'Add to ranking')}${isR||actR.length?'':btn('rmb','t sm','bell','Add reminder')}${btn('an','t sm','',n.notes?'Edit note':'Add note')}${hasK?btn('bk','t sm',n.collapsed?'unfold':'fold',(n.collapsed?'Expand':'Collapse')+' ('+ds+')')+btn('bf','t sm','focus','Focus branch'):''}${isR?'':btn('bd','d sm','trash','Delete'+(ds?' +'+ds:''))}</div>`:''}`);
+  ${true?`<div class="sec">More</div><div class="row" style="flex-wrap:wrap">${isR?'':btn('rk','t sm','',rp?'In ranking #'+rp.pos+' · remove':'Add to ranking')}${isR||actR.length?'':btn('rmb','t sm','bell','Add reminder')}${btn('an','t sm','',n.notes?'Edit note':'Add note')}${hasK?btn('bk','t sm',n.collapsed?'unfold':'fold',(n.collapsed?'Expand':'Collapse')+' ('+ds+')'):''}${isR?'':btn('bd','d sm','trash','Delete'+(ds?' +'+ds:''))}</div>`:''}`);
   on('x',()=>{sel=null;closeSheet()});on('ed',()=>{editing=true;nodeEdit()});on('dp',()=>doDrop(n));on('rk',()=>toggleRank(n));on('rmb',()=>remScreen(n.id));on('rmg',()=>remScreen(n.id));on('ntc',()=>{noteFor=n.id;editing=true;nodeEdit();setTimeout(()=>{const f=$('fn');if(f)f.focus()},60)});on('an',()=>{noteFor=n.id;editing=true;nodeEdit();setTimeout(()=>{const f=$('fn');if(f)f.focus()},60)});on('rs',()=>{n.verdict='';n.droppedAt=null;save();nodeView()});on('ba',()=>addNode(n.id));
-  on('bk',()=>{n.collapsed=!n.collapsed;save();nodeView()});on('bf',()=>setFocus(n.id));if($('bd'))$('bd').onclick=e=>delNode(n,e.currentTarget);
+  on('bk',()=>{n.collapsed=!n.collapsed;save();nodeView()});if($('bd'))$('bd').onclick=e=>delNode(n,e.currentTarget);
   sh.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyText(b.dataset.copy,b));
   sh.querySelectorAll('[data-so]').forEach(b=>b.onclick=()=>{const k=b.dataset.so;subOpen.has(k)?subOpen.delete(k):subOpen.add(k);const s=$('sheet').scrollTop;nodeView();$('sheet').scrollTop=s})}
 function nodeEdit(){
@@ -473,8 +474,7 @@ function nodeEdit(){
   ${n.due?'<label>Deadline (old field)</label><div class="row"><input id="fd" type="date"><span style="white-space:nowrap;font-size:14px"><input type="checkbox" id="fdd" style="vertical-align:middle"> done</span></div>':''}
   
   ${hasK?`<div class="sec">Children</div>${btn('ec','t big','fields','Fields for children ('+(n.schema||[]).length+')')}`:''}
-  <div class="sec">More actions</div><div class="row" style="flex-wrap:wrap">${(n.notes||noteFor===n.id)?'':btn('an','t sm','','Add note')}${isR?'':btn('rmb','t sm','bell','Reminders'+((n.rem||[]).filter(r=>!r.done).length?' ('+(n.rem||[]).filter(r=>!r.done).length+')':''))}${hasK?btn('bk','t sm',n.collapsed?'unfold':'fold',(n.collapsed?'Expand':'Collapse')+' ('+ds+')')+btn('bf','t sm','focus','Focus branch'):''}${isR?'':(par&&par.parent?btn('bu','t sm','arrowup','Move up a level'):'')+btn('bm','t sm','move','Move…')+btn('bd','d sm','trash','Delete'+(ds?' +'+ds:''))}</div>
-  ${isR?'':'<p class="mut" style="margin-top:12px">Tip: you can also move a node by dragging it onto another node.</p>'}`);
+  <div class="sec">More actions</div><div class="row" style="flex-wrap:wrap">${(n.notes||noteFor===n.id)?'':btn('an','t sm','','Add note')}${isR?'':btn('rmb','t sm','bell','Reminders')}${hasK?btn('bk','t sm',n.collapsed?'unfold':'fold',(n.collapsed?'Expand':'Collapse')+' ('+ds+')'):''}${isR?'':(par&&par.parent?btn('bu','t sm','arrowup','Move up a level'):'')+btn('bm','t sm','move','Move…')+btn('bd','d sm','trash','Delete'+(ds?' +'+ds:''))}</div>`);
   $('fl').value=isR?S.name:n.label;if($('fn'))$('fn').value=n.notes||'';
   $('fl').oninput=e=>{if(isR){S.name=e.target.value||'Untitled';n.label=S.name;setName()}else n.label=e.target.value;save()};
   if($('fn'))$('fn').oninput=e=>{n.notes=e.target.value;save()};
@@ -483,9 +483,9 @@ function nodeEdit(){
   if($('fd')){$('fd').value=n.due||'';$('fdd').checked=!!n.dueDone;$('fd').onchange=e=>{n.due=e.target.value;save()};$('fdd').onchange=e=>{n.dueDone=e.target.checked;save()}}
   on('x',()=>{sel=null;closeSheet()});on('vw',()=>{editing=false;nodeView()});on('ba',()=>addNode(n.id));
   on('ef',()=>fieldsSheet(par.id,n.id,false));on('ec',()=>fieldsSheet(n.id,n.id,false));on('xe',()=>fieldsSheet(n.id,n.id,true));on('rmb',()=>remScreen(n.id));
-  on('bk',()=>{n.collapsed=!n.collapsed;save();rerender()});on('bf',()=>setFocus(n.id));
+  on('bk',()=>{n.collapsed=!n.collapsed;save();rerender()});
   on('bu',()=>{const g=byId(par.parent);S.nodes.splice(S.nodes.indexOf(n),1);S.nodes.splice(S.nodes.indexOf(par)+1,0,n);n.parent=g.id;n.ox=0;n.oy=0;afterMove(n,par);save();rerender()});
-  on('bm',()=>{conn=n.id;closeSheet();const b=$('banner');b.textContent='Tap the node that should become the new parent of “'+label(n.label||'Untitled')+'”. Tap empty space to cancel.';b.style.display='block'});
+  on('bm',()=>moveNodeSheet(n));
   if($('bd'))$('bd').onclick=e=>delNode(n,e.currentTarget);
   const dep=id=>all.some(g=>g.showIf&&g.showIf.fid===id);
   sh.querySelectorAll('[data-vd]').forEach(b=>b.onclick=()=>{const c=b.dataset.vd;if(c==='drop'){doDrop(n);return}n.verdict=c;n.droppedAt=null;save();rerender()});
@@ -506,11 +506,19 @@ function nodeEdit(){
   sh.querySelectorAll('[data-ru]').forEach(i=>i.onchange=()=>{n.rem.find(x=>x.id===i.dataset.ru).until=i.value;save()});
   sh.querySelectorAll('[data-rc]').forEach(c=>c.onchange=()=>{const r=n.rem.find(x=>x.id===c.dataset.rc);if(c.checked)completeRem(r);else r.done=false;save();rerender()});
   sh.querySelectorAll('[data-rx]').forEach(b=>b.onclick=()=>{n.rem=n.rem.filter(x=>x.id!==b.dataset.rx);save();rerender()})}
-function setFocus(id){if(id&&VIEW!=='map')setView('map');focus=id||null;home=true;save();const fb=$('fbar');if(!id){fb.style.display='none';return}
-  const n=byId(id);sel=id;closeSheet();fb.style.display='flex';
-  fb.innerHTML='<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Branch: <b>'+esc(label(n.label||'Untitled'))+'</b></span>'+btn('f0','t sm','x','Show all');$('f0').onclick=()=>setFocus(null)}
-function gotoNode(mid,id){if(mid&&mid!==DB.cur)switchMap(mid);const n=byId(id);if(!n)return;if(focus)setFocus(null);
-  let c=n.parent&&byId(n.parent),g=0;while(c&&g++<50){c.collapsed=false;c=c.parent&&byId(c.parent)}sel=id;rv=id;editing=false;save();nodeSheet()}
+function gotoNode(mid,id){if(mid&&mid!==DB.cur)switchMap(mid);const n=byId(id);if(!n)return;
+  let c=n.parent&&byId(n.parent),g=0;while(c&&g++<50){c.collapsed=false;c=c.parent&&byId(c.parent)}sel=id;rv=id;editing=false;setView('outline');nodeSheet()}
+function moveNodeSheet(n){
+  const blocked=new Set([n.id,...desc(n.id)]),hidden=dropSet(S,!!S.hideMaybe),choices=S.nodes.filter(x=>!blocked.has(x.id)&&!hidden.has(x.id));
+  const sh=sheet('<div class="row"><b style="flex:1;font-size:17px">Move under</b>'+btn('x','g sm','x','')+'</div>'+
+    (choices.map(x=>'<button class="btn g" data-move-to="'+x.id+'" style="width:100%;justify-content:flex-start;text-align:left;margin-top:8px;white-space:normal">'+esc(path(x).join(' › '))+'</button>').join('')||'<p class="mut">No other nodes to move under.</p>'));
+  on('x',closeSheet);
+  sh.querySelectorAll('[data-move-to]').forEach(b=>b.onclick=()=>{
+    const target=byId(b.dataset.moveTo);if(!target)return;
+    const oldP=n.parent&&byId(n.parent);n.parent=target.id;n.ox=0;n.oy=0;target.collapsed=false;
+    afterMove(n,oldP);sel=n.id;save();editing=false;nodeView()
+  })
+}
 /* ---------- field editor ---------- */
 let newCond={fid:'',vals:[]},fxOpen=new Set(),newOpen=false,cmpF=null,fsBack=null;
 function toggleVal(o,v,k){const a=k?(o[k]=o[k]||[]):o.val,i=a.indexOf(v);i<0?a.push(v):a.splice(i,1)}
@@ -735,10 +743,10 @@ function reviewSheet(tab){if(tab)rvTab=tab;sel=null;const DRP=dropSet(S,false);
   const tabs=[['maybe','Maybe · '+maybes.length],['drop','Dropped · '+drops.length]],pth=n=>esc(path(n).slice(1,-1).join(' › ')||'Top level');
   let h='<div class="row"><b style="flex:1;font-size:17px">Review</b>'+btn('x','g sm','x','')+'</div><div class="chips" style="margin-top:12px">'+tabs.map(([k,t])=>'<button class="chip'+(rvTab===k?' on':'')+'" data-tab="'+k+'" style="padding:7px 14px;font-size:14px">'+t+'</button>').join('')+'</div>',list=[];
   if(rvTab==='maybe'){
-    h+='<p class="mut" style="margin-top:14px">Things you are keeping for now. They stay on the map with a dashed outline.</p><div style="margin-top:6px"><button class="chip'+(S.hideMaybe?' on':'')+'" id="hmb" style="padding:8px 14px;font-size:14px">Hide maybes on the map: '+(S.hideMaybe?'On':'Off')+'</button></div>';
+    h+='<p class="mut" style="margin-top:14px">Things you are keeping for now. They remain marked Maybe in your outline.</p><div style="margin-top:6px"><button class="chip'+(S.hideMaybe?' on':'')+'" id="hmb" style="padding:8px 14px;font-size:14px">Hide maybes from views: '+(S.hideMaybe?'On':'Off')+'</button></div>';
     h+=maybes.map(n=>'<div class="rcard"><b>'+esc(n.label||'Untitled')+'</b><div class="mut" style="margin-top:2px">'+pth(n)+'</div><input data-vn="'+n.id+'" placeholder="Condition or reason" style="margin-top:8px"><div class="row" style="margin-top:10px;flex-wrap:wrap">'+btn('mk'+n.id,'ok sm','check','Keep')+btn('mdr'+n.id,'d sm','down','Drop')+btn('mo'+n.id,'g sm','','Open')+'</div></div>').join('')||'<p class="mut" style="margin-top:14px">No maybes. Set a node’s verdict to Maybe in its edit page.</p>';list=maybes;
   }else{
-    h+='<p class="mut" style="margin-top:14px">Dropped nodes are hidden from the map, filters and reminders. Restore them, or delete them for good.</p>';
+    h+='<p class="mut" style="margin-top:14px">Dropped nodes are hidden from your outline, ranking, filters and reminders. Restore them, or delete them for good.</p>';
     h+=drops.map(n=>{const c=desc(n.id).length;return '<div class="rcard"><b>'+esc(n.label||'Untitled')+'</b><div class="mut" style="margin-top:2px">'+pth(n)+(c?' · '+c+' below':'')+(n.droppedAt?' · dropped '+new Date(n.droppedAt).toLocaleDateString():'')+'</div><input data-vn="'+n.id+'" placeholder="Why you dropped it (optional)" style="margin-top:8px"><div class="row" style="margin-top:10px;flex-wrap:wrap">'+btn('dr'+n.id,'ok sm','check','Restore')+btn('dx'+n.id,'d sm','trash','Delete forever')+btn('do'+n.id,'g sm','','View')+'</div></div>'}).join('')||'<p class="mut" style="margin-top:14px">Nothing dropped.</p>';list=drops}
   const sh=sheet(h);on('x',closeSheet);
   sh.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>reviewSheet(b.dataset.tab));
@@ -755,14 +763,12 @@ let VIEW='outline',OQ='',RKI={},RKN=0,pkSet=null,pkQ='',noteFor=null,calY=new Da
 const curList=()=>(S.lists||[]).find(l=>l.id===S.activeList)||(S.lists||[])[0];
 function rankPos(n){const L=curList();if(!L)return null;const ids=L.ids.filter(id=>!HID.has(id)),i=ids.indexOf(n.id);return i<0?null:{pos:i+1,total:ids.length,name:L.name}}
 const nodeColor=(n,d)=>lvc(n.parent?d:0);
-function setView(v){VIEW=v;DB.view=v;
-  const ids={map:'cv',outline:'outline',ranking:'ranking',calendar:'calendar'};
+function setView(v){const ids={outline:'outline',ranking:'ranking',calendar:'calendar'};if(!ids[v])v='outline';VIEW=v;DB.view=v;
   Object.keys(ids).forEach(k=>{$(ids[k]).style.display=k===v?'block':'none'});
-  $('fab').style.display=v==='map'?'flex':'none';$('lg').style.display=v==='map'?'flex':'none';$('fbar').style.display=(v==='map'&&focus)?'flex':'none';
-  $('addfab').style.display=(v==='outline'||v==='map')?'flex':'none';
+  $('addfab').style.display=v==='outline'?'flex':'none';
   document.querySelectorAll('#nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   const el=$(ids[v]);el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter');setTimeout(()=>el.classList.remove('enter'),900);
-  if(v==='map')resize();closeSheet();save()}
+  closeSheet();save()}
 function initOutline(){
   $('outline').innerHTML='<div id="obar"><input id="oq" type="search" placeholder="Search nodes"><div class="obtns"><button id="oxa" class="btn g sm">Expand all</button><button id="oca" class="btn g sm">Collapse all</button><button id="odt" class="btn g sm"></button></div></div><div id="olist"></div>';
   $('oq').oninput=e=>{OQ=e.target.value;renderOutline()};
